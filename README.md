@@ -8,7 +8,7 @@
 
 Четыре тёмные и светлые темы · Живая колба контекста 512K · Слайдер уровня рассуждений · Пиксельные компаньоны · Обои (Beta) · Режим Chat (Beta) · Полный русский интерфейс
 
-[**Русский**](./README.md) · [**English**](./README.en.md) · [**简体中文 (оригинал)**](./docs/README.zh-CN.md) · [**История изменений (CHANGELOG)**](./CHANGELOG.md) · [**Оригинальный репозиторий**](https://github.com/RMvdesi/obsidian-prism)
+[**Русский**](./README.md) · [**English**](./README.en.md) · [**简体中文 (оригинал)**](./docs/README.zh-CN.md) · [**История изменений (CHANGELOG)**](./CHANGELOG.md) · [**Скачать (Releases)**](https://github.com/ZHEEZL/ru-obsidian-prism/releases) · [**Оригинальный репозиторий**](https://github.com/RMvdesi/obsidian-prism)
 
 <p>
   <img src="https://img.shields.io/badge/Version-1.0.8--beta.3--ru-0f172a?style=flat-square" alt="Версия 1.0.8-beta.3-ru" />
@@ -102,9 +102,17 @@
 
 ---
 
-## Быстрая установка из исходников
+## Быстрая установка
 
-Совместимо с **`Antigravity v2.33.0+`** (автоматически поддерживает флаг `--remote-debugging-port=0` в ярлыках запуска и позволяет безопасно перезапустить приложение после обновлений). Требуется **Node.js >= 22**.
+Совместимо с **`Antigravity v2.33.0+`** (автоматически поддерживает флаг `--remote-debugging-port=0` в ярлыках запуска и позволяет безопасно перезапустить приложение после обновлений).
+
+### Способ 1: Готовые установщики ([GitHub Releases](https://github.com/ZHEEZL/ru-obsidian-prism/releases))
+
+- **Windows (`x64`)**: скачайте `obsidian-prism-installer.exe` со страницы [Releases](https://github.com/ZHEEZL/ru-obsidian-prism/releases) и запустите — установит плагин в `~/.gemini/config/plugins/obsidian-prism` без Node.js (повторный запуск позволяет удалить плагин).
+- **macOS (`Universal: Apple Silicon + Intel`)**: скачайте `Obsidian-Prism-macOS-universal.dmg`, перетащите `Obsidian Prism.app` в `/Applications` и запустите один раз.
+- **Linux (`Portable`)**: скачайте `obsidian-prism-linux-portable.tar.gz` (требуется Node.js >= 22) и запустите `./install.sh`.
+
+### Способ 2: Установка из исходников (требуется **Node.js >= 22**)
 
 ```bash
 git clone https://github.com/ZHEEZL/ru-obsidian-prism.git

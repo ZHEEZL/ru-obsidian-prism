@@ -5,6 +5,21 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 本项目遵循语义化版本（SemVer）规范，记录各正式版本的新增功能、架构变更、安全加固与缺陷修复。
 
+## [1.0.8-beta.3-ru] - 2026-11-27
+
+> **Русифицированный релиз форка [`ZHEEZL/ru-obsidian-prism`](https://github.com/ZHEEZL/ru-obsidian-prism)** на базе [Obsidian Prism `v1.0.8-beta.3`](https://github.com/RMvdesi/obsidian-prism) от [@RMvdesi](https://github.com/RMvdesi) (`GPL-3.0-only`).
+>
+> **Русская локализация интерфейса, словарей хоста и документации выполнена с помощью ИИ.**
+
+### Что нового в русской сборке
+
+- **Русский язык (`ru`) как 9-й язык интерфейса** во всех модулях Obsidian Prism: панель настроек, стартовый экран Studio, колба контекста 512K и поповер квот, контекстное меню `/btw`, встроенный Diff, Omni Viewer & Workbench (`<html lang="ru">`), 3D-таблица моделей (Periodic Picker), переводчик мыслей (Thought Translator с русскими промптами и определением кириллицы), подсказки следующего запроса (Prompt Suggester), обои (Beta), боковая панель Chat (Beta) и архиватор диалогов.
+- **Русская локализация хоста Antigravity (`vendor/host-i18n/ru.json`)** без изменения `app.asar`: 4 763 точных фразы и 405 регулярных выражений, корректная русская пунктуация (`:` и `. `), автоматическое включение при русской локали ОС (`language: "auto"`).
+- **Русская локализация Swarm Board (`vendor/host-i18n/swarm-ru.json`)**: перевод доски, графа, участников, обзора и фильтров роя.
+- **Сохранён режим `Нативный EN` (`hostLocalization: "off"`)** и полная обратимость при удалении.
+- **Оптимизация упаковки (`cdp.js` / `pulse-vial-bridge.js`)**: двухдиапазонный LZSS-упаковщик для кириллицы, все лимиты размера бандла (`Ch1 <= 546,954 B`, `pulse-vial-bridge.js < 31,000 B`) соблюдены.
+- **Русский `README.md`** (оригинальный китайский README сохранён в `docs/README.zh-CN.md`).
+
 ## [1.0.8-beta.3] - 2026-11-26
 
 > **Obsidian Prism `v1.0.8-beta.3` 预发布版**（实测完整兼容 **`Antigravity v2.35.2`**）完成了 **全链路（JS + Windows C# 安装器）卡巴斯基误报清雷与 `klif.sys` `10.5×` 安装提速（[#71](https://github.com/RMvdesi/obsidian-prism/issues/71)）**、**深色对话极光材质预设与光学渲染调优（[PR #74](https://github.com/RMvdesi/obsidian-prism/pull/74) · [PR #75](https://github.com/RMvdesi/obsidian-prism/pull/75)）**、**Channel 1/侧栏/HoverCard 深度性能优化与 Ch4 热自愈（[PR #76](https://github.com/RMvdesi/obsidian-prism/pull/76) · [PR #77](https://github.com/RMvdesi/obsidian-prism/pull/77)）**、**Channel 9 设置面板热重载与对比度精修（[PR #67](https://github.com/RMvdesi/obsidian-prism/pull/67)）**、**纯 Node 脱离重启与跨平台归档过滤加固（[PR #66](https://github.com/RMvdesi/obsidian-prism/pull/66) · [PR #68](https://github.com/RMvdesi/obsidian-prism/pull/68)）**、**7 项一线社区 UI/兼容修复（[#58](https://github.com/RMvdesi/obsidian-prism/issues/58) · [PR #79](https://github.com/RMvdesi/obsidian-prism/pull/79) · [#78](https://github.com/RMvdesi/obsidian-prism/issues/78) · [#80](https://github.com/RMvdesi/obsidian-prism/issues/80) · [#81](https://github.com/RMvdesi/obsidian-prism/issues/81) · [#82](https://github.com/RMvdesi/obsidian-prism/issues/82)）**，以及 **RFC #69 Phase 1 仓库规范化与含空格/非 ASCII 路径 ESM 测试修复（[PR #70](https://github.com/RMvdesi/obsidian-prism/pull/70) · [PR #86](https://github.com/RMvdesi/obsidian-prism/pull/86)）**。
