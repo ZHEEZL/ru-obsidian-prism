@@ -163,6 +163,19 @@ export const GREETING_POOLS = Object.freeze({
       'いつでも始められます。',
     ]),
   }),
+  ru: Object.freeze({
+    withUser: Object.freeze([
+      'Привет, {user}!',
+      'С возвращением, {user}!',
+      'О чём поговорим сегодня, {user}?',
+      'Готов к работе, {user}.',
+    ]),
+    anonymous: Object.freeze([
+      'С возвращением!',
+      'Готов к работе.',
+      'С чего начнём?',
+    ]),
+  }),
 });
 
 export function normalizeGreetingLang(rawLang) {
@@ -170,6 +183,7 @@ export function normalizeGreetingLang(rawLang) {
   if (s === 'zh-tw' || s === 'zh-hk' || s === 'zh-hant') return 'zh-TW';
   if (s === 'yue' || s === 'zh-yue') return 'yue';
   if (s.startsWith('ja')) return 'ja';
+  if (s.startsWith('ru')) return 'ru';
   if (s.startsWith('en')) return 'en';
   return 'zh-CN';
 }
@@ -275,6 +289,23 @@ export const HERO_GREETING_POOLS = Object.freeze({
       '今日は何をお手伝いしましょうか？',
       'どこから始めましょうか？',
       'どんなアイデアでも気軽にどうぞ。',
+    ]),
+  }),
+  ru: Object.freeze({
+    eyebrowWithUser: Object.freeze([
+      'Привет, {user}',
+      'Здравствуйте, {user}',
+      'С возвращением, {user}',
+    ]),
+    eyebrowAnonymous: Object.freeze([
+      'Привет',
+      'С возвращением',
+      'Готов к работе',
+    ]),
+    headlines: Object.freeze([
+      'С чего начнём?',
+      'Чем помочь вам сегодня?',
+      'Что будем исследовать?',
     ]),
   }),
 });

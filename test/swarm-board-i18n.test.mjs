@@ -780,7 +780,7 @@ test('swarm-board-i18n 3: sandbox DOM translation, exemptions, <option>.value sa
   const vmBtn = vmEnv.makeEl('button', { id: 'tabbtn-feed', text: 'Board' });
   vmTabs.append(vmBtn);
   vmEnv.doc.body.append(vmTabs);
-  const expr = cdp.buildSwarmI18nExpression({ hostLocalization: 'on' });
+  const expr = cdp.buildSwarmI18nExpression({ hostLocalization: 'on', language: 'zh-CN' });
   const ctx = vm.createContext({
     window: vmEnv.win,
     document: vmEnv.doc,
@@ -796,6 +796,19 @@ test('swarm-board-i18n 3: sandbox DOM translation, exemptions, <option>.value sa
   assert.equal(res2.reused, true);
   const resRm = vm.runInContext(cdp.SWARM_I18N_REMOVE_EXPRESSION, ctx);
   assert.equal(resRm.status, 'off');
+  assert.equal(vmBtn.textContent, 'Board');
+  assert.equal(vmEnv.win.__agPrismSwarmI18n, undefined);
+
+  // Russian Swarm Board localization end-to-end VM test + lossless restore
+  const ruExpr = cdp.buildSwarmI18nExpression({ hostLocalization: 'on', language: 'ru' });
+  const ruRes1 = vm.runInContext(ruExpr, ctx);
+  assert.equal(ruRes1.ok, true);
+  assert.equal(ruRes1.status, 'active');
+  assert.equal(vmBtn.textContent, 'Доска');
+  const ruRes2 = vm.runInContext(ruExpr, ctx);
+  assert.equal(ruRes2.reused, true);
+  const ruRm = vm.runInContext(cdp.SWARM_I18N_REMOVE_EXPRESSION, ctx);
+  assert.equal(ruRm.status, 'off');
   assert.equal(vmBtn.textContent, 'Board');
   assert.equal(vmEnv.win.__agPrismSwarmI18n, undefined);
 });

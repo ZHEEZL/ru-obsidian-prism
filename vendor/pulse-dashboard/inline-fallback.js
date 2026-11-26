@@ -46,6 +46,7 @@
     es: 'Caché|Rendimiento|TTFT|Velocidad rec.|Ventana de ctx|Modelo activo|usado|libre| sub',
     fr: 'Cache|Débit|TTFT|Dernier débit|Fenêtre ctx|Modèle actif|utilisé|libre| sous',
     de: 'Cache|Durchsatz|TTFT|Akt. Rate|Kontextfenster|Aktives Modell|belegt|frei| Sub',
+    ru: 'Кэш|Скорость|TTFT|Последн.|Окно контекста|Текущая модель|занято|свободно| суб',
   };
   function normFbLang(raw, win) {
     let v = String(raw || '').trim();
@@ -63,6 +64,7 @@
     if (/^es/.test(s) || s === 'spanish') return 'es';
     if (/^fr/.test(s) || s === 'french') return 'fr';
     if (/^de/.test(s) || s === 'german') return 'de';
+    if (/^ru/.test(s) || s === 'russian' || s === 'русский') return 'ru';
     return 'en';
   }
   const FB_I18N = Object.fromEntries(

@@ -1227,6 +1227,7 @@
   function createHostI18nEngine(dictData, engineOptions) {
     var engOpts = engineOptions || {};
     var direction = engOpts.direction === 'reverse' ? 'reverse' : 'forward';
+    var isRu = direction === 'forward' && engOpts.lang === 'ru';
     var data = dictData || {};
     var exactDict = data.exact || {};
 
@@ -1585,7 +1586,7 @@
           var base = punctuationMatch[1].trim();
           var punc = punctuationMatch[2];
           if (base in exactLookup) {
-            return cacheAndReturn(normalized, exactLookup[base] + (punc === ':' ? '：' : punc));
+            return cacheAndReturn(normalized, exactLookup[base] + (punc === ':' ? (isRu ? ':' : '：') : punc));
           }
         }
       }
@@ -1617,7 +1618,7 @@
           var part = sentences[sIdx];
           var trimmedPart = part.trim();
           if (!trimmedPart || /^[.!?。！？\s]+$/.test(part)) {
-            translatedParts.push(part.replace(/\.\s*/g, '。 '));
+            translatedParts.push(isRu ? part.replace(/\.\s*/g, '. ') : part.replace(/\.\s*/g, '。 '));
             continue;
           }
           var transPart =
@@ -1631,7 +1632,7 @@
             if (':：….？?!！'.indexOf(pLast) !== -1) {
               var pMatch = trimmedPart.match(/^([\w\s\-\/]+)([:：…\.？\?!！]+)$/);
               if (pMatch && pMatch[1].trim() in exactLookup) {
-                transPart = exactLookup[pMatch[1].trim()] + (pMatch[2] === ':' ? '：' : pMatch[2]);
+                transPart = exactLookup[pMatch[1].trim()] + (pMatch[2] === ':' ? (isRu ? ':' : '：') : pMatch[2]);
               }
             }
           }
@@ -1646,7 +1647,9 @@
         if (anyTranslated && allTranslated) {
           return cacheAndReturn(
             normalized,
-            translatedParts.join('').replace(/([。！？])[。！？.]*\s*/g, '$1 ').trim()
+            isRu
+              ? translatedParts.join('').replace(/\s+/g, ' ').trim()
+              : translatedParts.join('').replace(/([。！？])[。！？.]*\s*/g, '$1 ').trim()
           );
         }
       }
@@ -1888,6 +1891,8 @@
       }
     } catch (e) {}
     var mode = opts.mode === 'on' || opts.mode === 'off' ? opts.mode : 'auto';
+    var lang = typeof opts.lang === 'string' && opts.lang ? opts.lang : 'zh-CN';
+    var isRu = lang === 'ru';
     var nowFn =
       typeof opts.nowFn === 'function'
         ? opts.nowFn
@@ -1988,6 +1993,7 @@
         if (!forwardEngine) {
           forwardEngine = createHostI18nEngine(internalDictSeed, {
             direction: 'forward',
+            lang: lang,
             root: win,
           });
         }
@@ -2937,7 +2943,7 @@
         return;
       }
 
-      if (trimmed === '.' && node.previousSibling && ZH_CHAR_RE.test(node.previousSibling.textContent || '')) {
+      if (!isRu && trimmed === '.' && node.previousSibling && ZH_CHAR_RE.test(node.previousSibling.textContent || '')) {
         applyTextWrite(node, original, original.replace('.', '。'));
         return;
       }
@@ -2947,7 +2953,7 @@
         var edges = sliceEdgeWhitespace(original);
         var leadingSpace = edges.leading;
         var trailingSpace = edges.trailing;
-        if (!leadingSpace && node.previousSibling) {
+        if (!isRu && !leadingSpace && node.previousSibling) {
           var prevText = (node.previousSibling.textContent || '').trim();
           if (/[a-zA-Z0-9]$/.test(prevText) && /^[\u4e00-\u9fa5]/.test(translated)) {
             leadingSpace = ' ';
@@ -3127,7 +3133,7 @@
             var alertChild = alertSpan.firstChild;
             while (alertChild) {
               if (alertChild.nodeType === 3 && alertChild.nodeValue && alertChild.nodeValue.trim() === 'Type') {
-                applyTextWrite(alertChild, alertChild.nodeValue, alertChild.nodeValue.replace('Type', '输入'));
+                applyTextWrite(alertChild, alertChild.nodeValue, alertChild.nodeValue.replace('Type', isRu ? 'Введите' : '输入'));
               }
               alertChild = alertChild.nextSibling;
             }
@@ -3165,15 +3171,20 @@
               scanCur = scanCur.nextSibling;
             }
             if (alsoNode && whenNode && !exemptNodes.has(alsoNode) && !exemptNodes.has(whenNode)) {
-              applyTextWrite(alsoNode, alsoNode.nodeValue, '在此项目中工作时，也包含');
-              var between = alsoNode.nextSibling;
-              while (between && between !== whenNode) {
-                if (between.nodeType === 3 && !(between.nodeValue || '').trim()) {
-                  applyTextWrite(between, between.nodeValue, '');
+              if (isRu) {
+                applyTextWrite(alsoNode, alsoNode.nodeValue, 'Также включает ');
+                applyTextWrite(whenNode, whenNode.nodeValue, ' при работе в этом проекте.');
+              } else {
+                applyTextWrite(alsoNode, alsoNode.nodeValue, '在此项目中工作时，也包含');
+                var between = alsoNode.nextSibling;
+                while (between && between !== whenNode) {
+                  if (between.nodeType === 3 && !(between.nodeValue || '').trim()) {
+                    applyTextWrite(between, between.nodeValue, '');
+                  }
+                  between = between.nextSibling;
                 }
-                between = between.nextSibling;
+                applyTextWrite(whenNode, whenNode.nodeValue, '。');
               }
-              applyTextWrite(whenNode, whenNode.nodeValue, '。');
             }
           }
         }
@@ -3337,7 +3348,7 @@
     }
 
     function inspectExternalDelayedMutation(node) {
-      if (state.mode !== 'auto') return false;
+      if (state.mode !== 'auto' || isRu) return false;
       if (nowFn() - bootAt > LAYER2B_WINDOW_MS) return false;
       if (!node) return false;
 
@@ -3785,7 +3796,7 @@
       }
 
       // Layer 2b delayed-plugin check within 1200ms window (auto mode only)
-      if (state.mode === 'auto') {
+      if (state.mode === 'auto' && !isRu) {
         var checkDelays = [450, 1150];
         for (var d = 0; d < checkDelays.length; d++) {
           (function (delayMs) {
@@ -3948,7 +3959,7 @@
         return;
       }
 
-      if (mode === 'auto') {
+      if (mode === 'auto' && !isRu) {
         var extCheck = detectExternalLocalization(win, doc);
         if (extCheck.detected) {
           state.active = false;
@@ -3969,7 +3980,7 @@
         if (doc.readyState === 'loading' && typeof doc.addEventListener === 'function') {
           domReadyHandler = function () {
             if (!state.active || state.destroyed) return;
-            if (state.mode === 'auto') {
+            if (state.mode === 'auto' && !isRu) {
               var recheck = detectExternalLocalization(win, doc);
               if (recheck.detected) {
                 yieldAndRollback(recheck.reason || 'external-ui-zh', recheck.provider);
@@ -3994,6 +4005,7 @@
         return {
           active: state.active,
           mode: state.mode,
+          lang: lang,
           status: state.status,
           reason: state.reason,
           detectedProvider: state.detectedProvider,

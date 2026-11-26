@@ -162,7 +162,7 @@
     homeRipple: S_T,
     convRipple: mkSp(['off', 'subtle', 'medium', 'full'], 'off', { on: 'medium', true: 'medium', false: 'off' }),
     logoInk: mkSp(['accent', 'foreground']),
-    language: mkSp(['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de'], 'zh-CN', { yue: 'zh-CN', 'zh-HK': 'zh-TW', 'zh-MO': 'zh-TW' }),
+    language: mkSp(['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'ru'], 'zh-CN', { yue: 'zh-CN', 'zh-HK': 'zh-TW', 'zh-MO': 'zh-TW' }),
     hostLocalization: S_AUTO,
     composerRestyle: S_T,
     placeholderStyle: mkSp(['studio', 'host']),
@@ -1566,7 +1566,9 @@
                 ? 'fr'
                 : /^de\b/.test(low)
                   ? 'de'
-                  : /^zh-(?:tw|hk|mo|hant)\b/.test(low)
+                  : /^ru\b/.test(low)
+                    ? 'ru'
+                    : /^zh-(?:tw|hk|mo|hant)\b/.test(low)
                     ? 'zh-TW'
                     : /^zh\b/.test(low)
                       ? 'zh-CN'
@@ -1808,6 +1810,20 @@
       restoreScriptBtn: 'Offline-Wiederherstellungsskript',
       restoreScriptReadyTpl: 'Wiederherstellungsskript bereit ({0}). Antigravity schließen & ausführen: {1}',
     }),
+    ru: O.freeze({
+      summary: 'Детали хранилища и архивация без потерь',
+      oldMainBtn: 'Вкл. основные >14 дн.',
+      oldMainConfirmDesc:
+        'Создаёт отдельный офлайн-скрипт (archive-old-main, не перезаписывая стандартный скрипт субагентов), который переносит завершённых субагентов и основные диалоги старше 14 дней сверх последних 20 (только перенос, без удаления, можно восстановить по пакетам). Закройте Antigravity перед запуском.',
+      oldMainConfirmBtn: 'Создать скрипт (>14 дн.)',
+      oldMainReadyTpl: 'Скрипт для старых диалогов готов ({0} шт. / {1}). Закройте Antigravity и запустите: {2}',
+      refreshBtn: 'Обновить',
+      loading: 'Сканирование хранилища…',
+      batchSelectLabel: 'Пакет архива:',
+      restoreSelectedDescTpl: 'Мягко закроет Antigravity, без потерь восстановит выбранный пакет ({0}) и перезапустит приложение.',
+      restoreScriptBtn: 'Офлайн-скрипт восстановления',
+      restoreScriptReadyTpl: 'Скрипт восстановления готов ({0}). Закройте Antigravity и запустите: {1}',
+    }),
   });
 
   const getStorageWbUi = (lang) => {
@@ -1819,6 +1835,7 @@
     if (s === 'es' || s.startsWith('es-')) return STORAGE_WB_UI.es;
     if (s === 'fr' || s.startsWith('fr-')) return STORAGE_WB_UI.fr;
     if (s === 'de' || s.startsWith('de-')) return STORAGE_WB_UI.de;
+    if (s === 'ru' || s.startsWith('ru-')) return STORAGE_WB_UI.ru;
     return STORAGE_WB_UI.en;
   };
 
@@ -1898,7 +1915,7 @@
     if (isFn(syncChrome)) syncChrome(doc, runGuardedMut);
     const lang = getLang();
     const ui = uiText(lang);
-    const targetTitles = ['Appearance', '外观', '外觀', '外観', '외관', '모양', 'Apariencia', 'Apparence', 'Darstellung', 'Erscheinungsbild'];
+    const targetTitles = ['Appearance', '外观', '外觀', '外観', '외관', '모양', 'Apariencia', 'Apparence', 'Darstellung', 'Erscheinungsbild', 'Внешний вид'];
     let panel = null;
     for (const h2 of doc.querySelectorAll('[role="dialog"] h2')) {
       if (targetTitles.includes((h2.textContent || '').trim())) {
@@ -2176,7 +2193,7 @@
       const hiDescEl = hiRow ? qs(hiRow, '[data-k="d"]') : null;
       if (hiDescEl) {
         const hiModeNow = effVal('hostLocalization', l);
-        const hiDisabledNow = hiModeNow === 'off' || (hiModeNow === 'auto' && l !== 'zh-CN');
+        const hiDisabledNow = hiModeNow === 'off' || (hiModeNow === 'auto' && l !== 'zh-CN' && l !== 'ru');
         let extZhActive = false;
         if (hiDisabledNow) {
           try {
@@ -2476,6 +2493,7 @@
               { id: 'es', label: 'Español' },
               { id: 'fr', label: 'Français' },
               { id: 'de', label: 'Deutsch' },
+              { id: 'ru', label: 'Русский' },
             ]
           ).map((o) => [o.id, o.label]);
 

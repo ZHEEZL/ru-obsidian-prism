@@ -18,7 +18,7 @@
     return Number.isFinite(n) ? n : 0;
   }
 
-  const L8 = ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de'];
+  const L8 = ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'ru'];
   function resolveLang(langOrZh) {
     if (langOrZh === true) return 'zh-CN';
     if (!langOrZh) return 'en';
@@ -26,7 +26,7 @@
     if (!lo) return 'en';
     if (/^yue(?:$|[-_])/.test(lo)) return 'zh-CN';
     if (/^zh(?:$|[-_])/.test(lo)) return /tw|hk|mo|hant/.test(lo) ? 'zh-TW' : 'zh-CN';
-    const m = lo.match(/^(en|ja|ko|es|fr|de)(?:$|[-_])/);
+    const m = lo.match(/^(en|ja|ko|es|fr|de|ru)(?:$|[-_])/);
     return m ? m[1] : 'en';
   }
 
@@ -37,9 +37,9 @@
 
   const mkLbls = (a) => Object.fromEntries(L8.map((k, i) => [k, a[i]]));
   const HOME_RANGES = [
-    ['all', 0, ['全部', '全部', 'All', '全期間', '전체', 'Todo', 'Tout', 'Alle']],
-    ['30d', 30, ['30 天', '30 天', '30d', '30日間', '30일', '30d', '30j', '30T']],
-    ['7d', 7, ['7 天', '7 天', '7d', '7日間', '7일', '7d', '7j', '7T']],
+    ['all', 0, ['全部', '全部', 'All', '全期間', '전체', 'Todo', 'Tout', 'Alle', 'Все']],
+    ['30d', 30, ['30 天', '30 天', '30d', '30日間', '30일', '30d', '30j', '30T', '30 дн.']],
+    ['7d', 7, ['7 天', '7 天', '7d', '7日間', '7일', '7d', '7j', '7T', '7 дн.']],
   ].map(([id, days, a]) => ({ id, days, labelZh: a[0], labelEn: a[2], labels: mkLbls(a) }));
 
   const wrapTitle = (s, l, r) => (s[0] === l ? s : l + s + r);
@@ -168,14 +168,14 @@ losttime|1647000|追忆似水年华|追憶似水年華|失われた時を求め�
     const l = resolveLang(langOrZh);
     if (l === 'fr') return h + 'h';
     if (l === 'de') return h + ' Uhr';
-    if (l === 'es') return h + ':00';
+    if (l === 'es' || l === 'ru') return h + ':00';
     if (l === 'en') return h12 + (pm ? ' PM' : ' AM');
     const [a, b, s] = pick8(['上午 |下午 | 点', '上午 |下午 | 點', '', '午前 |午後 | 時', '오전 |오후 |시'], l).split('|');
     return (pm ? b : a) + h12 + s;
   }
 
   function homeShortDateFormat(langOrZh) {
-    return new Intl.DateTimeFormat(pick8('zh-CN,zh-TW,en-US,ja-JP,ko-KR,es-ES,fr-FR,de-DE'.split(','), langOrZh), { month: 'short', day: 'numeric' });
+    return new Intl.DateTimeFormat(pick8('zh-CN,zh-TW,en-US,ja-JP,ko-KR,es-ES,fr-FR,de-DE,ru-RU'.split(','), langOrZh), { month: 'short', day: 'numeric' });
   }
 
   function homeShortDate(format, day) {

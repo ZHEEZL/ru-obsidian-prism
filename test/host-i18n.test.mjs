@@ -2768,3 +2768,63 @@ test('Issue #80: host-i18n exempts orchestrator-picker-row/effort and data-ag-cs
 
   inst.destroy();
 });
+
+test('Russian host-i18n (ru.json + swarm-ru.json): dictionary integrity (0 CJK outputs, valid regexes), ASCII punctuation, and cdp gating', () => {
+  const ruPath = path.join(ROOT, 'vendor', 'host-i18n', 'ru.json');
+  const swarmRuPath = path.join(ROOT, 'vendor', 'host-i18n', 'swarm-ru.json');
+  const ruDict = JSON.parse(fs.readFileSync(ruPath, 'utf8'));
+  const swarmRuDict = JSON.parse(fs.readFileSync(swarmRuPath, 'utf8'));
+  const cjkRe = /[\u3400-\u9fff\uf900-\ufaff]/;
+
+  assert.ok(Object.keys(ruDict.exact).length >= 4700, 'ru.json must contain full exact dictionary');
+  assert.ok(Array.isArray(ruDict.patterns) && ruDict.patterns.length >= 400, 'ru.json must contain full pattern dictionary');
+  assert.equal(ruDict.exact.Appearance, 'Внешний вид');
+  assert.equal(ruDict.exact.Settings, 'Настройки');
+  assert.equal(swarmRuDict.exact.Board, 'Доска');
+  assert.ok(Object.keys(swarmRuDict.exact).length >= 200, 'swarm-ru.json must contain full exact dictionary');
+
+  for (const [k, v] of [...Object.entries(ruDict.exact), ...Object.entries(swarmRuDict.exact)]) {
+    assert.equal(cjkRe.test(v), false, `CJK leak in exact[${k}]: ${v}`);
+  }
+  for (const item of [...ruDict.patterns, ...swarmRuDict.patterns, ...(swarmRuDict.optionPatterns || [])]) {
+    assert.equal(typeof item.regex, 'string');
+    assert.equal(typeof item.replacement, 'string');
+    assert.equal(cjkRe.test(item.replacement), false, `CJK leak in pattern replacement: ${item.replacement}`);
+    assert.doesNotThrow(() => new RegExp(item.regex), `Invalid regex pattern: ${item.regex}`);
+  }
+
+  // cdp gating for Russian
+  assert.equal(cdp.shouldEnableHostI18n({ hostLocalization: 'auto', language: 'ru' }), true);
+  assert.equal(cdp.shouldEnableHostI18n({ hostLocalization: 'auto', language: 'auto' }, 'ru-RU'), true);
+  assert.equal(cdp.shouldEnableHostI18n({ hostLocalization: 'off', language: 'ru' }), true);
+
+  // Runtime forward mode with lang='ru' uses ASCII ':' / '. ' punctuation
+  const engine = runtime.createHostI18nEngine(ruDict, { lang: 'ru' });
+  assert.equal(engine.translate('Appearance'), 'Внешний вид');
+  assert.equal(engine.translate('Settings:'), 'Настройки:');
+  assert.equal(engine.translate('Settings. Cancel'), 'Настройки. Отмена');
+
+  // End-to-end VM execution of Russian Channel 4 + lossless restore
+  const ruCh4 = cdp.buildHostI18nExpression({ hostLocalization: 'auto', language: 'ru' });
+  assert.ok(Buffer.byteLength(ruCh4, 'utf8') > 100000);
+  assert.doesNotThrow(() => new vm.Script(ruCh4));
+  const env = createTestEnv();
+  const btn = env.makeEl('button', { text: 'Settings' });
+  env.doc.body.append(btn);
+  const sandbox = {
+    window: env.win,
+    globalThis: env.win,
+    document: env.doc,
+    MutationObserver: env.win.MutationObserver,
+    setTimeout: env.setTimeoutFn,
+    clearTimeout: env.clearTimeoutFn,
+  };
+  env.win.window = env.win;
+  env.win.globalThis = env.win;
+  const res = vm.runInNewContext(ruCh4, sandbox);
+  assert.equal(res.ok, true);
+  assert.equal(res.status, 'active');
+  assert.equal(btn.textContent, 'Настройки');
+  vm.runInNewContext(cdp.HOST_I18N_REMOVE_EXPRESSION, sandbox);
+  assert.equal(btn.textContent, 'Settings');
+});

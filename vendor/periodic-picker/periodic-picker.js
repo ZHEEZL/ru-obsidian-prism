@@ -313,6 +313,23 @@
         resetTitle: '3D-Ansicht zurücksetzen (R)', resetLbl: 'Reset',
         muteOn: 'Stummgeschaltet (klicken für Ton)', muteOff: 'Mechanisches Tastenklicken umschalten', muteInit: 'Mechanisches Tastenklicken umschalten', closeLbl: 'Bestätigen und schließen',
       },
+      ru: {
+        tierOrch: 'Рутинные шаги делегируются 1H (~168 tok/s)', tierLocked: 'Анодированная заглушка · 0.00U блок', tierAuxSingle: '0.76U Левитация + адаптивный режим',
+        tierXHigh: 'Extra · 1.06U 3-кольцевое голографическое поле', tierHigh: 'High · 0.88U Кристаллический подъём', tierMed: 'Medium · 0.64U Сбалансированный двойной поток', tierLow: 'Low · 0.40U Быстрый отклик с малой задержкой',
+        sessPre: 'Текущая сессия: ', sessSuf: ' · Нажмите на подсвеченную клавишу для смены',
+        nonPlanner: 'НЕ ПЛАНИРОВЩИК', reserved: 'РЕЗЕРВ', clickOrch: 'НАЖМИТЕ ДЛЯ ORCH', compare: 'СРАВНЕНИЕ', active: 'АКТИВНА', orchLatched: 'ORCH ВКЛ.', standby: 'ОЖИДАНИЕ',
+        effDefault: 'По умолч.', notInOrch: 'Модель вне списка планировщиков Orchestrator · Отключите #0 Orch для прямого вызова',
+        orch1HTagline: 'В режиме Orch модель 1H работает быстрым исполнителем (~168 tok/s)',
+        orchLockedTags: ['Блок Orch', 'Исполнитель 1H', 'Автономно'],
+        tierNonPlanner: 'НЕ ПЛАНИРОВЩИК · Блок в Orch', tierOrchSwitch: 'Переключатель #0 · Планировщик + 1H',
+        unrelNonPlanner: 'НЕ ПЛАНИРОВЩИК · Блок в Orch', unrelAuxBlind: 'Резерв · Скрытая макроклавиша',
+        unrelNoModels: 'Активные модели элементов не обнаружены', unrelStandby: 'Ожидание · Матовый PBT-кейкап',
+        thinkDepth: 'Глубина рассуждений', thinkMode: 'Режим рассуждений', plannerStatus: 'Статус планировщика', elemStatus: 'Статус элемента',
+        grpPre: 'Группа ', grpSuf: '', elemSeriesSuf: 'Серия элементов Google', blindDescSuf: 'Невыпущенная клавиша элемента', blindSubSuf: 'Резервная клавиша',
+        synced: 'СИНХРОНИЗИРОВАНО', pickerAria: '3D-выбор моделей: таблица элементов', hudAria: 'Сброс 3D-вида и элементы управления',
+        resetTitle: 'Сбросить 3D-вид (R)', resetLbl: 'Сброс',
+        muteOn: 'Звук выключен (нажмите, чтобы включить)', muteOff: 'Переключить звук механических клавиш', muteInit: 'Переключить звук механических клавиш', closeLbl: 'Подтвердить и закрыть',
+      },
     };
     function getPpI18nPack(langOrZh) {
       if (typeof langOrZh === 'string') return PP_I18N[langOrZh] || PP_I18N.en;

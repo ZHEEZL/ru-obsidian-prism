@@ -80,8 +80,8 @@ const DEFAULT_CONFIG = {
 };
 
 const VALIDATORS = {
-  language: ['auto', 'zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de'],
-  lang: ['auto', 'zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de'],
+  language: ['auto', 'zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'ru'],
+  lang: ['auto', 'zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'ru'],
   palette: ['host', 'obsidian', 'warm', 'claude'],
   lightPreset: ['crystal', 'alabaster'],
   darkAuraStyle: ['prism', 'neon'],
@@ -3000,6 +3000,17 @@ function buildRelaunchDialogCopy(lang = 'auto') {
       relaunchBtn: '立即重开',
     };
   }
+  if (low.startsWith('ru') || low === 'russian') {
+    return {
+      title: 'Obsidian Prism',
+      body:
+        'Antigravity запущен или обновился без параметра --remote-debugging-port=0, поэтому интерфейс Obsidian Prism не может подключиться.\n\n' +
+        'Перезапустить Antigravity сейчас, чтобы восстановить Obsidian Prism?\n' +
+        '(Если сейчас выполняется задача, выберите «Позже» — ярлыки уже обновлены для следующего запуска.)',
+      laterBtn: 'Позже',
+      relaunchBtn: 'Перезапустить',
+    };
+  }
   return {
     title: 'Obsidian Prism',
     body:
@@ -4295,33 +4306,48 @@ function packLzssJsExpr(text, protectFirstList = []) {
     const cc = text.charCodeAt(i);
     if (cc >= 0x00a1 && cc < 0x0800) usedLow[cc] = 1;
   }
-  // 寻找 0x00A1..0x07FF（全部 2 字节 UTF-8、无转义、无代理项）内最长连续空闲区间
-  let bestStart = -1;
-  let bestLen = 0;
+  // 寻找 0x00A1..0x07FF（全部 2 字节 UTF-8、无转义、无代理项）内最长连续空闲区间；若俄语西里尔字符等将区间居中截断，则自动拼接前 2 段最大连续空闲区间
+  const freeRuns = [];
   let curStart = -1;
   for (let cc = 0x00a1; cc <= 0x0800; cc++) {
     if (cc < 0x0800 && !usedLow[cc]) {
       if (curStart < 0) curStart = cc;
     } else if (curStart >= 0) {
       const len = cc - curStart;
-      if (len > bestLen) {
-        bestLen = len;
-        bestStart = curStart;
-      }
+      if (len >= 128) freeRuns.push([curStart, cc, len]);
       curStart = -1;
     }
   }
-  if (bestLen < 512) return null;
+  freeRuns.sort((a, b) => b[2] - a[2]);
+  if (freeRuns.length === 0) return null;
+  let useDualRange = false;
+  let a0 = freeRuns[0][0];
+  let a1 = freeRuns[0][1];
+  let b0 = a1;
+  let b1 = a1;
+  let totalLen = freeRuns[0][2];
+  if (freeRuns.length >= 2 && freeRuns[0][2] < 1400 && freeRuns[0][2] + freeRuns[1][2] > freeRuns[0][2] + 128) {
+    const pair = [freeRuns[0], freeRuns[1]].sort((x, y) => x[0] - y[0]);
+    a0 = pair[0][0];
+    a1 = pair[0][1];
+    b0 = pair[1][0];
+    b1 = pair[1][1];
+    totalLen = pair[0][2] + pair[1][2];
+    useDualRange = true;
+  }
+  if (totalLen < 512) return null;
 
-  const tokStart = bestStart;
-  const tokEnd = bestStart + bestLen;
+  const lenA = a1 - a0;
+  const tokStart = a0;
+  const tokEnd = useDualRange ? b1 : a1;
   const BASE = LZSS_SAFE_ASCII.length; // 89
-  const shortSlots = Math.floor(bestLen * 0.72);
+  const shortSlots = Math.floor(totalLen * (n > 130000 ? 0.32 : 0.55));
   const longBase = tokStart + shortSlots;
-  const longSlots = bestLen - shortSlots;
+  const longSlots = totalLen - shortSlots;
   const shortMaxDist = Math.floor((shortSlots * BASE) / 24);
-  const longMaxDist = Math.min(65535, Math.floor((longSlots * BASE * BASE) / 128));
+  const longMaxDist = Math.min(n, Math.floor((longSlots * BASE * BASE) / 128));
   if (shortMaxDist < 64 || longMaxDist < 512) return null;
+  const slotToCode = (k) => (useDualRange ? (k < lenA ? a0 + k : b0 + (k - lenA)) : tokStart + k);
 
   const protectedPos = protectFirstList && protectFirstList.length > 0 ? new Uint8Array(n) : null;
   if (protectedPos) {
@@ -4385,7 +4411,7 @@ function packLzssJsExpr(text, protectFirstList = []) {
     }
     const c1 = text.charCodeAt(pos + 1);
     const c2 = text.charCodeAt(pos + 2);
-    while (cur >= 0 && pos - cur <= longMaxDist && steps < 384) {
+    while (cur >= 0 && pos - cur <= longMaxDist && steps < 512) {
       steps++;
       if (
         text.charCodeAt(cur) === c0 &&
@@ -4436,13 +4462,13 @@ function packLzssJsExpr(text, protectFirstList = []) {
       }
       if (m.dist <= shortMaxDist && m.len <= 26) {
         const st = (m.dist - 1) * 24 + (m.len - 3);
-        out.push(String.fromCharCode(tokStart + Math.floor(st / BASE), LZSS_SAFE_ASCII[st % BASE]));
+        out.push(String.fromCharCode(slotToCode(Math.floor(st / BASE)), LZSS_SAFE_ASCII[st % BASE]));
       } else {
         const st = (m.dist - 1) * 128 + (m.len - 4);
         const q = Math.floor(st / BASE);
         out.push(
           String.fromCharCode(
-            longBase + Math.floor(q / BASE),
+            slotToCode(shortSlots + Math.floor(q / BASE)),
             LZSS_SAFE_ASCII[q % BASE],
             LZSS_SAFE_ASCII[st % BASE]
           )
@@ -4464,21 +4490,22 @@ function packLzssJsExpr(text, protectFirstList = []) {
   const decG = (c) => c - 35 - (c > 60) - (c > 62) - (c > 92);
   for (let idx = 0; idx < encoded.length; ) {
     const c = encoded.charCodeAt(idx++);
-    if (c < tokStart || c >= tokEnd) {
+    if (useDualRange ? c < a0 || c >= b1 || (c >= a1 && c < b0) : c < tokStart || c >= tokEnd) {
       if (p >= n) return null;
       o[p++] = c;
       continue;
     }
+    const slot = useDualRange ? (c < a1 ? c - a0 : c - b0 + lenA) : c - tokStart;
     const v1 = decG(encoded.charCodeAt(idx++));
     let st;
     let l;
     let d;
-    if (c < longBase) {
-      st = (c - tokStart) * 89 + v1;
+    if (slot < shortSlots) {
+      st = slot * 89 + v1;
       l = 3 + (st % 24);
       d = 1 + ((st / 24) | 0);
     } else {
-      st = ((c - longBase) * 89 + v1) * 89 + decG(encoded.charCodeAt(idx++));
+      st = ((slot - shortSlots) * 89 + v1) * 89 + decG(encoded.charCodeAt(idx++));
       l = 4 + (st % 128);
       d = 1 + ((st / 128) | 0);
     }
@@ -4493,6 +4520,10 @@ function packLzssJsExpr(text, protectFirstList = []) {
   }
   if (verify !== text) return null;
 
+  if (useDualRange) {
+    const dualRangeCheck = `c<${a0}||c>=${b1}||(c>=${a1}&&c<${b0})`;
+    return `(()=>{let s=${serializeJsValue(encoded)},o=new Uint16Array(${n}),p=0,g=c=>c-35-(c>60)-(c>62)-(c>92),r="",i=0;for(;i<s.length;){let c=s.charCodeAt(i++);if(${dualRangeCheck}){o[p++]=c;continue}let k=c<${a1}?c-${a0}:c-${b0 - lenA},v=g(s.charCodeAt(i++)),t,l,d;if(k<${shortSlots}){t=k*89+v;l=3+t%24;d=1+(t/24|0)}else{t=((k-${shortSlots})*89+v)*89+g(s.charCodeAt(i++));l=4+t%128;d=1+(t/128|0)}for(let q=p-d;l--;)o[p++]=o[q++]}for(i=0;i<p;i+=16384)r+=String.fromCharCode.apply(null,o.subarray(i,i+16384<p?i+16384:p));return r})()`;
+  }
   const rangeCheck = tokEnd === 2048 ? `c<${tokStart}||c>=2048` : `c<${tokStart}||c>=${tokEnd}`;
   return `(()=>{let s=${serializeJsValue(encoded)},o=new Uint16Array(${n}),p=0,g=c=>c-35-(c>60)-(c>62)-(c>92),r="",i=0;for(;i<s.length;){let c=s.charCodeAt(i++);if(${rangeCheck}){o[p++]=c;continue}let v=g(s.charCodeAt(i++)),t,l,d;if(c<${longBase}){t=(c-${tokStart})*89+v;l=3+t%24;d=1+(t/24|0)}else{t=((c-${longBase})*89+v)*89+g(s.charCodeAt(i++));l=4+t%128;d=1+(t/128|0)}for(let q=p-d;l--;)o[p++]=o[q++]}for(i=0;i<p;i+=16384)r+=String.fromCharCode.apply(null,o.subarray(i,i+16384<p?i+16384:p));return r})()`;
 }
@@ -8022,6 +8053,7 @@ function normalizeLangIdNode(rawLang, fallback = 'en') {
   if (raw === 'es' || raw.startsWith('es-') || raw === 'spanish') return 'es';
   if (raw === 'fr' || raw.startsWith('fr-') || raw === 'french') return 'fr';
   if (raw === 'de' || raw.startsWith('de-') || raw === 'german') return 'de';
+  if (raw === 'ru' || raw.startsWith('ru-') || raw === 'russian') return 'ru';
   if (raw === 'yue' || raw.startsWith('yue-') || raw === 'zh-yue' || raw.includes('cantonese')) return 'zh-CN';
   if (raw === 'zh-tw' || raw === 'zh-hk' || raw.startsWith('zh-hk-') || raw === 'zh-mo' || raw === 'zh-hant' || raw.startsWith('zh-hant-') || raw === 'tw' || raw === 'hant') return 'zh-TW';
   if (raw === 'zh' || raw === 'zh-cn' || raw === 'zh-hans' || raw.startsWith('zh-')) return 'zh-CN';
@@ -8099,9 +8131,10 @@ function getConfigRefreshTemplate() {
         const hiMode = effectiveCfg?.hostLocalization;
         const hiLang = effectiveCfg?.language;
         const navL = String((typeof navigator !== 'undefined' && ((navigator.languages && navigator.languages[0]) || navigator.language)) || '').trim();
+        const isAutoHostI18n = /^zh(?:$|-(?:cn|hans|sg)(?:-|$))|^ru(?:$|-)/i.test(navL);
         if (hiMode === 'off') window.__agPrismHostI18n?.setMode?.('off');
         else if (hiMode === 'on') window.__agPrismHostI18n?.setMode?.('on');
-        else if ((hiLang && hiLang !== 'zh-CN' && hiLang !== 'auto') || ((!hiLang || hiLang === 'auto') && navL && !/^zh(?:$|-(?:cn|hans|sg)(?:-|$))/i.test(navL))) window.__agPrismHostI18n?.destroy?.();
+        else if ((hiLang && hiLang !== 'zh-CN' && hiLang !== 'ru' && hiLang !== 'auto') || ((!hiLang || hiLang === 'auto') && navL && !isAutoHostI18n)) window.__agPrismHostI18n?.destroy?.();
         else window.__agPrismHostI18n?.setMode?.('auto');
       } catch {}
       if (effectiveCfg?.mascot === 'off' || effectiveCfg?.mascot === false) {
@@ -8848,8 +8881,8 @@ function resetBundleCacheStats() {
   _bundleCacheStats.lastCachePath = null;
   try { _omniClientCache.cachedPaths?.clear?.(); } catch {}
   try { _sidebarClientCache.cachedPaths?.clear?.(); } catch {}
-  try { _hostI18nCache.cachedPaths?.clear?.(); } catch {}
-  try { _swarmI18nCache.cachedPaths?.clear?.(); } catch {}
+  try { for (const c of Object.values(_hostI18nCacheByLang)) c?.cachedPaths?.clear?.(); } catch {}
+  try { for (const c of Object.values(_swarmI18nCacheByLang)) c?.cachedPaths?.clear?.(); } catch {}
   try { _thoughtAssetsCache.cachedPaths?.clear?.(); } catch {}
   try { _inlineDiffClientCache.cachedPaths?.clear?.(); } catch {}
   try { _wallpaperAssetsCache.cachedPaths?.clear?.(); } catch {}
@@ -9222,24 +9255,27 @@ function markChannelCachedOnPath(cachePath, chMap) {
   if (!cachePath || !chMap || typeof chMap !== 'object') return;
   const resolved = path.resolve(cachePath);
   const byName = {
-    omni: _omniClientCache,
-    sidebar: _sidebarClientCache,
-    hostI18n: _hostI18nCache,
-    swarmI18n: _swarmI18nCache,
-    thought: _thoughtAssetsCache,
-    inlineDiff: _inlineDiffClientCache,
-    wallpaper: _wallpaperAssetsCache,
-    periodicPicker: _periodicPickerCache,
-    settings: _settingsChannelCache,
-    mascot: _mascotChannelCache,
-    suggester: _suggesterAssetsCache,
-    homeStudio: _homeStudioChannelCache,
+    omni: [_omniClientCache],
+    sidebar: [_sidebarClientCache],
+    hostI18n: Object.values(_hostI18nCacheByLang),
+    swarmI18n: Object.values(_swarmI18nCacheByLang),
+    thought: [_thoughtAssetsCache],
+    inlineDiff: [_inlineDiffClientCache],
+    wallpaper: [_wallpaperAssetsCache],
+    periodicPicker: [_periodicPickerCache],
+    settings: [_settingsChannelCache],
+    mascot: [_mascotChannelCache],
+    suggester: [_suggesterAssetsCache],
+    homeStudio: [_homeStudioChannelCache],
   };
   for (const name of CHANNEL_CACHE_NAMES) {
     const rec = chMap[name];
-    const mem = byName[name];
-    if (rec && mem && mem.sourceHash && mem.sourceHash === rec.sourceHash && mem.cachedPaths) {
-      mem.cachedPaths.add(resolved);
+    const memList = byName[name];
+    if (!rec || !Array.isArray(memList)) continue;
+    for (const mem of memList) {
+      if (mem && mem.sourceHash && mem.sourceHash === rec.sourceHash && mem.cachedPaths) {
+        mem.cachedPaths.add(resolved);
+      }
     }
   }
 }
@@ -9924,7 +9960,25 @@ function buildSidebarStudioExpression(serverMeta = null, customClientSource = nu
   })()`;
 }
 
-let _hostI18nCache = { sig: '', sourceHash: '', minRuntime: '', dictRaw: '', codeHash: '', cachedPaths: new Set() };
+let _hostI18nCacheByLang = {
+  'zh-CN': { sig: '', sourceHash: '', minRuntime: '', dictRaw: '', codeHash: '', cachedPaths: new Set() },
+  ru: { sig: '', sourceHash: '', minRuntime: '', dictRaw: '', codeHash: '', cachedPaths: new Set() },
+};
+
+function resolveHostI18nTargetLang(config, hostLocaleHint = null) {
+  const cfg = config && typeof config === 'object' ? reconcileConfigAliases(config) : readConfig();
+  const lang = cfg.language || cfg.lang || 'auto';
+  if (lang === 'ru') return 'ru';
+  if (lang === 'zh-CN') return 'zh-CN';
+  if (lang === 'auto') {
+    const sysLocale = hostLocaleHint || detectSystemUiLocale();
+    const stripped = String(sysLocale || '').trim().split(/[.@]/)[0];
+    const norm = stripped.toLowerCase().replace(/_/g, '-');
+    if (norm === 'ru' || /^ru-/.test(norm)) return 'ru';
+    if (norm === 'zh' || /^zh-(?:cn|hans|sg)(?:-|$)/.test(norm)) return 'zh-CN';
+  }
+  return '';
+}
 
 function shouldEnableHostI18n(config, hostLocaleHint = null) {
   const cfg = config && typeof config === 'object' ? reconcileConfigAliases(config) : readConfig();
@@ -9932,29 +9986,24 @@ function shouldEnableHostI18n(config, hostLocaleHint = null) {
   // off 模式挂载第四通道进入反向英文还原（温和压制外部运行时 DOM 汉化，零 app.asar 修改）
   if (mode === 'off') return true;
   if (mode === 'on') return true;
-  const lang = cfg.language || cfg.lang || 'auto';
-  if (lang === 'zh-CN') return true;
-  if (lang === 'auto') {
-    const sysLocale = hostLocaleHint || detectSystemUiLocale();
-    const stripped = String(sysLocale || '').trim().split(/[.@]/)[0];
-    const norm = stripped.toLowerCase().replace(/_/g, '-');
-    return norm === 'zh' || /^zh-(?:cn|hans|sg)(?:-|$)/.test(norm);
-  }
-  return false;
+  return Boolean(resolveHostI18nTargetLang(cfg, hostLocaleHint));
 }
 
-function readCompiledHostI18nAssets(opts = null) {
+function readCompiledHostI18nAssets(opts = null, targetLang = 'zh-CN') {
+  const dictLang = targetLang === 'ru' ? 'ru' : 'zh-CN';
+  const dictFile = dictLang === 'ru' ? 'ru.json' : 'zh-CN.json';
   const rtPath = path.join(__dirname, 'vendor', 'host-i18n', 'host-i18n-runtime.js');
   const revPath = path.join(__dirname, 'vendor', 'host-i18n', 'reverse-patterns.js');
-  const dictPath = path.join(__dirname, 'vendor', 'host-i18n', 'zh-CN.json');
+  const dictPath = path.join(__dirname, 'vendor', 'host-i18n', dictFile);
   if (!fs.existsSync(rtPath) || !fs.existsSync(dictPath)) {
     return { minRuntime: '', dictRaw: '', codeHash: '' };
   }
   const hasRev = fs.existsSync(revPath);
-  const sig = `${getFileSig(rtPath)}|${hasRev ? getFileSig(revPath) : 'norev'}|${getFileSig(dictPath)}`;
+  const sig = `${dictLang}|${getFileSig(rtPath)}|${hasRev ? getFileSig(revPath) : 'norev'}|${getFileSig(dictPath)}`;
   const cachePath = resolveBundleCachePathOption(opts);
-  if (!cachePath && _hostI18nCache.sig === sig && _hostI18nCache.codeHash) {
-    return _hostI18nCache;
+  const curCache = _hostI18nCacheByLang[dictLang] || (_hostI18nCacheByLang[dictLang] = { sig: '', sourceHash: '', minRuntime: '', dictRaw: '', codeHash: '', cachedPaths: new Set() });
+  if (!cachePath && curCache.sig === sig && curCache.codeHash) {
+    return curCache;
   }
   const rtBuf = fs.readFileSync(rtPath);
   const revBuf = hasRev ? fs.readFileSync(revPath) : null;
@@ -9962,11 +10011,11 @@ function readCompiledHostI18nAssets(opts = null) {
   const fileEntries = [];
   if (revBuf) fileEntries.push({ rel: 'vendor/host-i18n/reverse-patterns.js', content: revBuf });
   fileEntries.push({ rel: 'vendor/host-i18n/host-i18n-runtime.js', content: rtBuf });
-  fileEntries.push({ rel: 'vendor/host-i18n/zh-CN.json', content: dictBuf });
+  fileEntries.push({ rel: `vendor/host-i18n/${dictFile}`, content: dictBuf });
   return resolveChannelAssetsWithDiskCache({
     channelName: 'hostI18n',
-    memCache: _hostI18nCache,
-    setMemCache: (v) => { _hostI18nCache = v; },
+    memCache: curCache,
+    setMemCache: (v) => { _hostI18nCacheByLang[dictLang] = v; },
     sig,
     fileEntries,
     opts,
@@ -10128,12 +10177,15 @@ function buildHostI18nExpression(config = null, hostLocaleHint = null, opts = nu
   if (!shouldEnableHostI18n(cfg, resolvedLocaleHint)) {
     return '';
   }
-  const { minRuntime, dictRaw, codeHash } = readCompiledHostI18nAssets(resolvedOpts);
+  const mode = cfg.hostLocalization === 'on' ? 'on' : cfg.hostLocalization === 'off' ? 'off' : 'auto';
+  const resolvedLang = resolveHostI18nTargetLang(cfg, resolvedLocaleHint);
+  const targetLang = mode === 'off' ? 'zh-CN' : (resolvedLang === 'ru' ? 'ru' : 'zh-CN');
+  const { minRuntime, dictRaw, codeHash } = readCompiledHostI18nAssets(resolvedOpts, targetLang);
   if (!minRuntime || !dictRaw) {
     return '';
   }
-  const mode = cfg.hostLocalization === 'on' ? 'on' : cfg.hostLocalization === 'off' ? 'off' : 'auto';
   const modeJson = serializeJsonForEval(mode);
+  const langJson = serializeJsonForEval(targetLang);
   const hashJson = serializeJsonForEval(codeHash);
 
   return `(() => {
@@ -10210,7 +10262,7 @@ function buildHostI18nExpression(config = null, hostLocaleHint = null, opts = nu
         } else {
           targetMode = 'auto';
           const liveLang = liveCfg.language || liveCfg.lang || '';
-          if (liveLang && liveLang !== 'zh-CN' && liveLang !== 'auto') {
+          if (liveLang && liveLang !== 'zh-CN' && liveLang !== 'ru' && liveLang !== 'auto') {
             try { window.__agPrismHostI18n?.destroy?.(); document.documentElement?.removeAttribute?.('data-ag-prism-host-i18n'); } catch {}
             return { ok: true, status: 'off', skippedByLiveCfg: true };
           }
@@ -10222,7 +10274,7 @@ function buildHostI18nExpression(config = null, hostLocaleHint = null, opts = nu
               .split(/[.@]/)[0]
               .toLowerCase()
               .replace(/_/g, '-');
-            if (navLang && navLang !== 'zh' && !/^zh-(?:cn|hans|sg)(?:-|$)/.test(navLang)) {
+            if (navLang && navLang !== 'zh' && !/^zh-(?:cn|hans|sg)(?:-|$)/.test(navLang) && navLang !== 'ru' && !/^ru-/.test(navLang)) {
               try { window.__agPrismHostI18n?.destroy?.(); document.documentElement?.removeAttribute?.('data-ag-prism-host-i18n'); } catch {}
               return { ok: true, status: 'off', skippedByLiveCfg: true };
             }
@@ -10265,6 +10317,7 @@ function buildHostI18nExpression(config = null, hostLocaleHint = null, opts = nu
         root: window,
         doc: document,
         mode: targetMode,
+        lang: ${langJson},
         dict: ${dictRaw},
       });
       if (inst && typeof inst === 'object') {
@@ -10283,37 +10336,43 @@ function buildHostI18nExpression(config = null, hostLocaleHint = null, opts = nu
   })()`;
 }
 
-let _swarmI18nCache = { sig: '', sourceHash: '', minRuntime: '', dictRaw: '', codeHash: '', cachedPaths: new Set() };
+let _swarmI18nCacheByLang = {
+  'zh-CN': { sig: '', sourceHash: '', minRuntime: '', dictRaw: '', codeHash: '', cachedPaths: new Set() },
+  ru: { sig: '', sourceHash: '', minRuntime: '', dictRaw: '', codeHash: '', cachedPaths: new Set() },
+};
 
 function shouldEnableSwarmI18n(config, hostLocaleHint = null) {
   const cfg = config && typeof config === 'object' ? reconcileConfigAliases(config) : readConfig();
   const mode = cfg.hostLocalization || 'auto';
-  // 原生 Swarm 面板本身为英文：off 模式或非简体中文 auto 模式严格 0 附着 / 立即卸载还原英文
+  // 原生 Swarm 面板本身为英文：off 模式或非本地化 auto 模式严格 0 附着 / 立即卸载还原英文
   if (mode === 'off') return false;
   return shouldEnableHostI18n(cfg, hostLocaleHint);
 }
 
-function readCompiledSwarmI18nAssets(opts = null) {
+function readCompiledSwarmI18nAssets(opts = null, targetLang = 'zh-CN') {
+  const dictLang = targetLang === 'ru' ? 'ru' : 'zh-CN';
+  const dictFile = dictLang === 'ru' ? 'swarm-ru.json' : 'swarm-zh-CN.json';
   const rtPath = path.join(__dirname, 'vendor', 'host-i18n', 'swarm-i18n-runtime.js');
-  const dictPath = path.join(__dirname, 'vendor', 'host-i18n', 'swarm-zh-CN.json');
+  const dictPath = path.join(__dirname, 'vendor', 'host-i18n', dictFile);
   if (!fs.existsSync(rtPath) || !fs.existsSync(dictPath)) {
     return { minRuntime: '', dictRaw: '', codeHash: '' };
   }
-  const sig = `${getFileSig(rtPath)}|${getFileSig(dictPath)}`;
+  const sig = `${dictLang}|${getFileSig(rtPath)}|${getFileSig(dictPath)}`;
   const cachePath = resolveBundleCachePathOption(opts);
-  if (!cachePath && _swarmI18nCache.sig === sig && _swarmI18nCache.codeHash) {
-    return _swarmI18nCache;
+  const curCache = _swarmI18nCacheByLang[dictLang] || (_swarmI18nCacheByLang[dictLang] = { sig: '', sourceHash: '', minRuntime: '', dictRaw: '', codeHash: '', cachedPaths: new Set() });
+  if (!cachePath && curCache.sig === sig && curCache.codeHash) {
+    return curCache;
   }
   const rtBuf = fs.readFileSync(rtPath);
   const dictBuf = fs.readFileSync(dictPath);
   const fileEntries = [
     { rel: 'vendor/host-i18n/swarm-i18n-runtime.js', content: rtBuf },
-    { rel: 'vendor/host-i18n/swarm-zh-CN.json', content: dictBuf },
+    { rel: `vendor/host-i18n/${dictFile}`, content: dictBuf },
   ];
   return resolveChannelAssetsWithDiskCache({
     channelName: 'swarmI18n',
-    memCache: _swarmI18nCache,
-    setMemCache: (v) => { _swarmI18nCache = v; },
+    memCache: curCache,
+    setMemCache: (v) => { _swarmI18nCacheByLang[dictLang] = v; },
     sig,
     fileEntries,
     opts,
@@ -10363,10 +10422,12 @@ function buildSwarmI18nExpression(config = null, hostLocaleHint = null, opts = n
   if (!shouldEnableSwarmI18n(cfg, resolvedLocaleHint)) {
     return '';
   }
-  const { minRuntime, dictRaw, codeHash } = readCompiledSwarmI18nAssets(resolvedOpts);
+  const targetLang = resolveHostI18nTargetLang(cfg, resolvedLocaleHint) === 'ru' ? 'ru' : 'zh-CN';
+  const { minRuntime, dictRaw, codeHash } = readCompiledSwarmI18nAssets(resolvedOpts, targetLang);
   if (!minRuntime || !dictRaw) {
     return '';
   }
+  const langJson = serializeJsonForEval(targetLang);
   const hashJson = serializeJsonForEval(codeHash);
 
   return `(() => {
@@ -10409,6 +10470,7 @@ function buildSwarmI18nExpression(config = null, hostLocaleHint = null, opts = n
       const inst = factory.mountSwarmI18n({
         root: window,
         doc: document,
+        lang: ${langJson},
         dict: ${dictRaw},
       });
       if (inst && typeof inst === 'object') {

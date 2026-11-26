@@ -2258,9 +2258,30 @@ const STORAGE_WB_I18N = {
     none: 'Keine',
     hint: 'Verlustfrei-Richtlinie: nur Verschieben mit manifest.json und stapelweiser Wiederherstellung; Antigravity vor Skriptstart schließen.',
   },
+  ru: {
+    summary: 'Детали хранилища и архивация без потерь',
+    archiveOldMain: 'Вкл. основные >14 дн.',
+    restoreBtn: 'Офлайн-скрипт восстановления',
+    refreshBtn: 'Обновить',
+    restoreReadyTpl: 'Скрипт восстановления готов ({0}): {1} (сначала закройте Antigravity)',
+    oldMainReadyTpl: 'Скрипт для старых диалогов готов ({0} шт. / {1}): {2} (сначала закройте Antigravity)',
+    breakdown: 'Состав хранилища',
+    main: 'Основные',
+    subagent: 'Субагенты',
+    wal: 'WAL',
+    unknown: 'Без индекса',
+    lsMem: 'Фоновая ОЗУ',
+    archivable: 'Можно архивировать',
+    archSub: 'Завершённые субагенты',
+    archOld: 'Основные >14 дн. (последние 20 сохраняются)',
+    topTitle: 'Топ-5 самых крупных диалогов (только чтение)',
+    batchTitle: 'Пакеты архивации без потерь',
+    none: 'Нет',
+    hint: 'Без потерь: только перенос с manifest.json и пакетным восстановлением; перед запуском скриптов закройте Antigravity.',
+  },
 };
 
-export const WORKBENCH_SUPPORTED_LANGS = Object.freeze(['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de']);
+export const WORKBENCH_SUPPORTED_LANGS = Object.freeze(['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'ru']);
 
 export function normalizeWorkbenchLang(lang = 'en') {
   const s = String(lang || '').trim().toLowerCase().replace(/_/g, '-');
@@ -2272,6 +2293,7 @@ export function normalizeWorkbenchLang(lang = 'en') {
   if (s === 'es' || s.startsWith('es-')) return 'es';
   if (s === 'fr' || s.startsWith('fr-')) return 'fr';
   if (s === 'de' || s.startsWith('de-')) return 'de';
+  if (s === 'ru' || s.startsWith('ru-')) return 'ru';
   return 'en';
 }
 

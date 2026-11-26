@@ -345,6 +345,7 @@
       es: { nonPlanner: 'NON-PLANNER · BLOQUEADO EN ORCH', standbyAux: 'STANDBY · RANURA RESERVADA', synced: 'SINCRONIZADO' },
       fr: { nonPlanner: 'NON-PLANNER · VERROUILLÉ ORCH', standbyAux: 'STANDBY · EMPLACEMENT RÉSERVÉ', synced: 'SYNCHRONISÉ' },
       de: { nonPlanner: 'NON-PLANNER · IN ORCH GESPERRT', standbyAux: 'STANDBY · RESERVIERTER SLOT', synced: 'SYNCHRONISIERT' },
+      ru: { nonPlanner: 'НЕ ПЛАНИРОВЩИК · БЛОК В ORCH', standbyAux: 'ОЖИДАНИЕ · РЕЗЕРВНЫЙ СЛОТ', synced: 'СИНХРОНИЗИРОВАНО' },
     };
 
     function normalizeOledLang(raw) {
@@ -358,6 +359,7 @@
       if (/^es(?:$|-)/.test(s) || s === 'spanish') return 'es';
       if (/^fr(?:$|-)/.test(s) || s === 'french') return 'fr';
       if (/^de(?:$|-)/.test(s) || s === 'german') return 'de';
+      if (/^ru(?:$|-)/.test(s) || s === 'russian' || s === 'русский') return 'ru';
       if (/^en(?:$|-)/.test(s) || s === 'english') return 'en';
       return '';
     }

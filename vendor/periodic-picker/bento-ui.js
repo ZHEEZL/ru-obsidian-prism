@@ -211,6 +211,27 @@
         radarAxes: ['AA v5', 'TermBench', 'HLE-D', 'SWE-Pro', 'Tempo'],
         radarVerts: ['AA', 'Term', 'Wiss.', 'SWE', 'Tempo'],
       },
+      ru: {
+        detailsOpen: 'Детали ▾', detailsClose: 'Скрыть ▴',
+        teleOff: 'Телеметрия выкл.', teleOffTitle: 'Телеметрия офлайн', teleDisabledTitle: 'Телеметрия отключена',
+        teleOffSub: 'Только реальные метрики · Синтетика отключена',
+        badgeDisabled: 'ВЫКЛ.', badgeOffline: 'ОФЛАЙН', badgeTight: 'ПЛОТНО', badgeOptimal: 'В НОРМЕ',
+        kv: 'Кэш ', free: 'Своб. ', specBtn: 'Спец.',
+        flipToSpec: 'Перейти к MOD-01: спецификация и тесты', flipToTele: 'Перейти к MOD-02: телеметрия 512K',
+        metaKicker: 'МЕТАДАННЫЕ МОДЕЛИ', metaModel: 'МОДЕЛЬ', metaEffort: 'УСИЛИЕ', metaDefault: 'По умолч.', metaId: 'ТЕГ / ID',
+        metaNote: 'Нет в базе 2026Q4 · Показаны реальные метаданные хоста',
+        ttHead: 'Бенчмарки 2026Q4 и уровни рассуждений',
+        infoAria: 'Описание бенчмарков и уровней рассуждений',
+        ttLines: ['AA v5: Индекс интеллекта Artificial Analysis (0–100)', 'TermBench: Автономная работа в терминале и CLI (%)', 'HLE-D / GPQA-D: Передовая наука и глубокое рассуждение (%)', 'SWE-Pro / AutoBench: Реальная программная инженерия (%)', 'Усилие: Low Быстро · Med Баланс · High Глубоко · XHigh Макс'],
+        locked: 'Закреплена', hoverTag: 'Обзор', activeTag: 'Активна',
+        orchTopo: 'Двухъядерная топология маршрутизации', planner: 'ПЛАНИРОВЩИК', runner: 'ИСПОЛНИТЕЛЬ',
+        inFlowDock: 'Встроенный док', stage3d: '3D-сцена',
+        dockReturn: 'Вернуть встроенный док под поле ввода (F)', stageExpand: 'Открыть полноэкранную 3D-сцену и свободный обзор (F)',
+        unmute: 'Включить звук', mute: 'Без звука', closeDock: 'Свернуть док (Esc / Enter)',
+        auxPrev: 'Предыдущая страница', auxNext: 'Следующая страница', pagePre: 'Стр. ', pageSuf: '',
+        radarAxes: ['AA v5', 'TermBench', 'HLE-D', 'SWE-Pro', 'Скорость'],
+        radarVerts: ['AA', 'Term', 'Наука', 'SWE', 'Скор.'],
+      },
     };
 
     function normalizePeriodicLang(raw) {
@@ -224,6 +245,7 @@
       if (/^es(?:$|-)/.test(s) || s === 'spanish') return 'es';
       if (/^fr(?:$|-)/.test(s) || s === 'french') return 'fr';
       if (/^de(?:$|-)/.test(s) || s === 'german') return 'de';
+      if (/^ru(?:$|-)/.test(s) || s === 'russian' || s === 'русский') return 'ru';
       if (/^en(?:$|-)/.test(s) || s === 'english') return 'en';
       return '';
     }

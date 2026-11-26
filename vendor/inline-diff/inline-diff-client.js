@@ -205,6 +205,7 @@
       if (/^es/.test(s) || s === 'spanish') return 'es';
       if (/^fr/.test(s) || s === 'french') return 'fr';
       if (/^de/.test(s) || s === 'german') return 'de';
+      if (/^ru/.test(s) || s === 'russian' || s === 'русский') return 'ru';
       return 'en';
     };
 
@@ -265,6 +266,7 @@
         es: 'Abrir diff completo en la barra lateral',
         fr: 'Ouvrir le diff complet dans la barre latérale',
         de: 'Vollständigen Diff in Seitenleiste öffnen',
+        ru: 'Открыть полный diff в боковой панели',
       },
       inlineDiffCollapse: {
         'zh-CN': '收起',
@@ -275,6 +277,7 @@
         es: 'Contraer',
         fr: 'Réduire',
         de: 'Einklappen',
+        ru: 'Свернуть',
       },
       inlineDiffLoading: {
         'zh-CN': '正在读取差异...',
@@ -285,6 +288,7 @@
         es: 'Cargando diff...',
         fr: 'Chargement du diff...',
         de: 'Diff wird geladen...',
+        ru: 'Загрузка diff...',
       },
       inlineDiffBinary: {
         'zh-CN': '二进制文件暂不支持行内预览，请右键在侧栏打开。',
@@ -295,6 +299,7 @@
         es: 'Los archivos binarios no tienen vista previa en línea. Haz clic derecho para abrir en la barra lateral.',
         fr: 'Les fichiers binaires ne peuvent pas être prévisualisés en ligne. Clic droit pour ouvrir dans la barre latérale.',
         de: 'Binärdateien können nicht inline angezeigt werden. Rechtsklick zum Öffnen in der Seitenleiste.',
+        ru: 'Бинарный файл нельзя просмотреть встроенно. Нажмите ПКМ, чтобы открыть в боковой панели.',
       },
       inlineDiffNoPreview: {
         'zh-CN': '当前步骤暂无行内差异，请右键在侧栏打开。',
@@ -305,6 +310,7 @@
         es: 'El diff en línea no está disponible para este paso. Haz clic derecho para abrir en la barra lateral.',
         fr: 'Le diff en ligne est indisponible pour cette étape. Clic droit pour ouvrir dans la barre latérale.',
         de: 'Inline-Diff ist für diesen Schritt nicht verfügbar. Rechtsklick zum Öffnen in der Seitenleiste.',
+        ru: 'Встроенный diff недоступен для этого шага. Нажмите ПКМ, чтобы открыть в боковой панели.',
       },
       inlineDiffSnapshotNotice: {
         'zh-CN': '未受 Git 追踪 · 预览当前文件内容（右键可在侧栏打开完整对比）',
@@ -315,6 +321,7 @@
         es: 'No rastreado por Git · vista previa del archivo actual (clic derecho para abrir diff completo)',
         fr: 'Non suivi par Git · aperçu du fichier actuel (clic droit pour ouvrir le diff complet)',
         de: 'Nicht von Git verfolgt · Vorschau der aktuellen Datei (Rechtsklick für vollständigen Diff)',
+        ru: 'Не отслеживается Git · просмотр текущего файла (ПКМ — полный diff в боковой панели)',
       },
       inlineDiffLongLinesTag: {
         'zh-CN': '单行长改',
@@ -325,6 +332,7 @@
         es: 'línea larga',
         fr: 'ligne longue',
         de: 'lange Zeile',
+        ru: 'длинная строка',
       },
       inlineDiffMenuExpand: {
         'zh-CN': '展开行内对比',
@@ -335,6 +343,7 @@
         es: 'Expandir diff en línea',
         fr: 'Déplier le diff en ligne',
         de: 'Inline-Diff ausklappen',
+        ru: 'Развернуть встроенный diff',
       },
       inlineDiffMenuCollapse: {
         'zh-CN': '收起行内对比',
@@ -345,6 +354,7 @@
         es: 'Contraer diff en línea',
         fr: 'Replier le diff en ligne',
         de: 'Inline-Diff einklappen',
+        ru: 'Свернуть встроенный diff',
       },
       inlineDiffMenuCopyPath: {
         'zh-CN': '复制文件路径',
@@ -355,6 +365,7 @@
         es: 'Copiar ruta del archivo',
         fr: 'Copier le chemin du fichier',
         de: 'Dateipfad kopieren',
+        ru: 'Копировать путь к файлу',
       },
       inlineDiffLargeExpandBtn: {
         'zh-CN': '⋯ 大文件仅节选关键片段 · 点击在右侧栏查看完整对比',
@@ -365,6 +376,7 @@
         es: '⋯ Mostrando fragmentos clave · Haz clic para abrir el diff completo',
         fr: '⋯ Extraits clés affichés · Cliquer pour ouvrir le diff complet',
         de: '⋯ Wichtige Bereiche angezeigt · Klicken für vollständigen Diff',
+        ru: '⋯ Показаны ключевые фрагменты · Нажмите для полного diff в боковой панели',
       },
     };
 

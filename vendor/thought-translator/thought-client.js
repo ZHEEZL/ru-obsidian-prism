@@ -118,6 +118,9 @@
     de: 'Original|Original ausblenden|MT-Fallback|KI nicht verfügbar; maschineller Fallback|Neu übersetzen|Übersetzung unvollständig|↻ Erneut|Übersetze…|KI-Feinschliff…|Streaming…|Abschluss…|Proxy oder Netzwerk nicht erreichbar|Rate-Limit (Abkühlung)|API-Schlüssel- oder Auth-Fehler|Zeitüberschreitung|Hintergrunddienst offline|Proxy-Fehler · Erneut|Rate-Limit · Erneut|Auth-Fehler · Erneut|Zeitlimit · Erneut|Offline · Erneut|Fehlgeschlagen · Erneut|Erste {0}k / {1}k Zeichen übersetzt'.split(
       '|'
     ),
+    ru: 'Оригинал|Скрыть оригинал|Маш. перевод|ИИ недоступен; использован машинный перевод|Перевести снова|Перевод не завершён|↻ Повторить|Перевод…|Обработка ИИ…|Поток…|Завершение…|Прокси или сеть недоступны|Лимит запросов (ожидание)|Ошибка API-ключа или авторизации|Таймаут перевода|Фоновая служба не в сети|Ошибка прокси · Повтор|Лимит · Повтор|Ошибка авториз. · Повтор|Таймаут · Повтор|Офлайн · Повтор|Ошибка · Повтор|Переведены первые {0}k из {1}k симв.'.split(
+      '|'
+    ),
   };
 
   const memCache = new Map();
@@ -358,6 +361,7 @@
     if (/^es(?:\b|-)/.test(s) || s === 'spanish') return 'es';
     if (/^fr(?:\b|-)/.test(s) || s === 'french') return 'fr';
     if (/^de(?:\b|-)/.test(s) || s === 'german') return 'de';
+    if (/^ru(?:\b|-)/.test(s) || s === 'russian' || s === 'русский') return 'ru';
     if (/^en(?:\b|-)/.test(s) || s === 'english') return 'en';
     return '';
   }
@@ -703,6 +707,11 @@
     }
 
     if (tl === 'es' || tl === 'fr' || tl === 'de') return false;
+    if (tl === 'ru') {
+      const cyr = (prose.match(/[\u0400-\u04ff]/g) || []).length;
+      if (c.lw >= 8 || c.cjk >= 4 || c.kana >= 4 || c.han >= 4) return false;
+      return cyr >= 8;
+    }
 
     if (c.lw >= 8 || c.kana >= 6 || c.han >= 6 || hasForeignProseParagraph(prose, tl)) {
       return false;
@@ -774,7 +783,7 @@
     if (tl === 'ja') return latinWords >= 2 || (latinWords === 1 && tokens.length > 0 && TOOL_VERB_RE.test(prose)) || (cjk >= 4 && kana === 0);
     if (tl === 'ko') return latinWords >= 2 || (latinWords === 1 && tokens.length > 0 && TOOL_VERB_RE.test(prose)) || cjk >= 4 || kana >= 3;
     if (tl === 'zh-CN' && cjk >= 2 && latinWords < 2 && kana === 0 && han === 0) return false;
-    return latinWords >= 2 || (latinWords === 1 && tokens.length > 0 && TOOL_VERB_RE.test(prose)) || kana >= 3 || han >= 3 || ((tl === 'es' || tl === 'fr' || tl === 'de') && cjk >= 2);
+    return latinWords >= 2 || (latinWords === 1 && tokens.length > 0 && TOOL_VERB_RE.test(prose)) || kana >= 3 || han >= 3 || ((tl === 'es' || tl === 'fr' || tl === 'de' || tl === 'ru') && cjk >= 2);
   }
 
   function protectToolSummaryTokens(text) {
@@ -809,7 +818,7 @@
     if (tl === 'en') return cjk + kana + han >= 2;
     if (tl === 'ja') return latinWords >= 2 || (latinWords === 1 && tokens.length > 0 && TOOL_VERB_RE.test(prose)) || (cjk >= 4 && kana === 0);
     if (tl === 'ko') return latinWords >= 2 || (latinWords === 1 && tokens.length > 0 && TOOL_VERB_RE.test(prose)) || cjk >= 4 || kana >= 3;
-    return latinWords >= 2 || (latinWords === 1 && tokens.length > 0 && TOOL_VERB_RE.test(prose)) || kana >= 3 || han >= 3 || ((tl === 'es' || tl === 'fr' || tl === 'de') && cjk >= 2);
+    return latinWords >= 2 || (latinWords === 1 && tokens.length > 0 && TOOL_VERB_RE.test(prose)) || kana >= 3 || han >= 3 || ((tl === 'es' || tl === 'fr' || tl === 'de' || tl === 'ru') && cjk >= 2);
   }
 
   const getStore = () => W.localStorage || null;

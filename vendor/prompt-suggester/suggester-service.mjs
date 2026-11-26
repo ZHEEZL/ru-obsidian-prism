@@ -91,6 +91,7 @@ function normalizeSuggesterLang(raw, defaultLang = 'en') {
   if (/^es(?:\b|-)/.test(s) || s === 'spanish') return 'es';
   if (/^fr(?:\b|-)/.test(s) || s === 'french') return 'fr';
   if (/^de(?:\b|-)/.test(s) || s === 'german') return 'de';
+  if (/^ru(?:\b|-)/.test(s) || s === 'russian' || s === 'русский') return 'ru';
   if (/^en(?:\b|-)/.test(s) || s === 'english') return 'en';
   return defaultLang;
 }
@@ -236,6 +237,10 @@ export function detectConversationLang(turns = [], fallbackLang = 'en') {
     // 2) 韩文谚文检测
     const hangul = (s.match(/[\uac00-\ud7af\u1100-\u11ff\u3130-\u318f]/g) || []).length;
     if (hangul >= 2) return 'ko';
+
+    // 2.5) 俄语西里尔字母检测
+    const cyrillic = (s.match(/[\u0400-\u04ff]/g) || []).length;
+    if (cyrillic >= 3) return 'ru';
 
     // 3) 汉字简繁检测（不返回 yue）
     const cjk = (s.match(/[\u4e00-\u9fff]/g) || []).length;
@@ -386,6 +391,7 @@ function buildSamplingInstruction(lang = 'en') {
     es: 'Spanish (Español)',
     fr: 'French (Français)',
     de: 'German (Deutsch)',
+    ru: 'Russian (Русский)',
   };
   const normLang = normalizeSuggesterLang(lang, 'en');
   const langLabel = langLabelMap[normLang] || langLabelMap.en;

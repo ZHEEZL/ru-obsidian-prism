@@ -192,6 +192,11 @@
       eyeAnon: ['こんにちは', 'おかえりなさい', 'いつでも始められます'],
       heads: ['今日は何をお手伝いしましょうか？', 'どこから始めましょうか？', 'どんなアイデアでも気軽にどうぞ。'],
     },
+    ru: {
+      eyeUser: ['Привет, {user}', 'Здравствуйте, {user}', 'С возвращением, {user}'],
+      eyeAnon: ['Привет', 'С возвращением', 'Готов к работе'],
+      heads: ['С чего начнём?', 'Чем помочь вам сегодня?', 'Что будем исследовать?'],
+    },
   };
 
   // 严守 7 条性能规范的 Google M3 Expressive 样式表（侧栏仅 contain: style，无重型选择器，完整弹簧动效）
@@ -552,6 +557,7 @@
     if (s === 'zh-tw' || s === 'zh-hk' || s === 'zh-hant') return 'zh-TW';
     if (s === 'yue' || s === 'zh-yue') return 'yue';
     if (s.startsWith('ja')) return 'ja';
+    if (s.startsWith('ru')) return 'ru';
     if (s.startsWith('en')) return 'en';
     return 'zh-CN';
   }

@@ -114,6 +114,7 @@
 
   var RE_RMETA_EN = /^(\d+) of (\d+) tasks done$/;
   var RE_RMETA_ZH = /^(\d+) \/ (\d+) 项任务已完成$/;
+  var RE_RMETA_RU = /^(\d+) из (\d+) задач выполнено$/;
 
   function hasClass(el, cls) {
     if (!el || el.nodeType !== 1) return false;
@@ -657,6 +658,7 @@
     var win = options.root || (typeof window !== 'undefined' ? window : globalRoot);
     var doc = options.doc || (win && win.document) || (typeof document !== 'undefined' ? document : null);
     var dict = options.dict || {};
+    var lang = typeof options.lang === 'string' && options.lang ? options.lang : 'zh-CN';
     var allowNonSwarmLocation = Boolean(options.allowNonSwarmLocation);
 
     var makeInactive = function (ok, status, reason) {
@@ -667,7 +669,7 @@
         scan: function () {},
         destroy: function () {},
         getStatus: function () {
-          return { status: status, reason: reason || null, translatedNodes: 0, translatedAttrs: 0 };
+          return { status: status, reason: reason || null, lang: lang, translatedNodes: 0, translatedAttrs: 0 };
         },
       };
     };
@@ -962,9 +964,13 @@
           try {
             if (node.nodeValue === rec.translated) {
               node.nodeValue = rec.orig;
-            } else if (rec.isRmeta && typeof node.nodeValue === 'string' && RE_RMETA_ZH.test(node.nodeValue) && RE_RMETA_EN.test(rec.orig)) {
+            } else if (rec.isRmeta && typeof node.nodeValue === 'string' && RE_RMETA_EN.test(rec.orig)) {
               // 兼容 hive.js:742 对 .o2-rmeta 执行过 .replace(/^\d+/, f.done) 原位更新
-              node.nodeValue = node.nodeValue.replace(RE_RMETA_ZH, '$1 of $2 tasks done');
+              if (RE_RMETA_ZH.test(node.nodeValue)) {
+                node.nodeValue = node.nodeValue.replace(RE_RMETA_ZH, '$1 of $2 tasks done');
+              } else if (RE_RMETA_RU.test(node.nodeValue)) {
+                node.nodeValue = node.nodeValue.replace(RE_RMETA_RU, '$1 of $2 tasks done');
+              }
             }
           } catch (_) {}
           origTextByNode.delete(node);
@@ -1079,6 +1085,7 @@
         return {
           status: status,
           reason: yieldReason,
+          lang: lang,
           hibernating: isHibernating(),
           translatedNodes: translatedNodeCount,
           translatedAttrs: translatedAttrCount,
